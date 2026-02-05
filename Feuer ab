@@ -1,0 +1,73 @@
+import pygame
+import sys
+
+# Initialisierung
+pygame.init()
+
+# Fenster
+WIDTH, HEIGHT = 600, 400
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Mini Pac-Man")
+
+# Farben
+BLACK = (0, 0, 0)
+YELLOW = (255, 255, 0)
+WHITE = (255, 255, 255)
+RED = (255, 0, 0)
+
+# Spieler (Pac-Man)
+player_size = 20
+player_x = WIDTH // 2
+player_y = HEIGHT // 2
+player_speed = 4
+
+# Punkt (Futter)
+food_size = 10
+food_x = 100
+food_y = 100
+
+clock = pygame.time.Clock()
+score = 0
+font = pygame.font.SysFont(None, 36)
+
+# Spielschleife
+while True:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
+
+    # Tasten
+    keys = pygame.key.get_pressed()
+    if keys[pygame.K_LEFT]:
+        player_x -= player_speed
+    if keys[pygame.K_RIGHT]:
+        player_x += player_speed
+    if keys[pygame.K_UP]:
+        player_y -= player_speed
+    if keys[pygame.K_DOWN]:
+        player_y += player_speed
+
+    # Bildschirmbegrenzung
+    player_x = max(0, min(WIDTH - player_size, player_x))
+    player_y = max(0, min(HEIGHT - player_size, player_y))
+
+    # Kollision mit Futter
+    player_rect = pygame.Rect(player_x, player_y, player_size, player_size)
+    food_rect = pygame.Rect(food_x, food_y, food_size, food_size)
+
+    if player_rect.colliderect(food_rect):
+        score += 1
+        food_x = pygame.rand.randint(0, WIDTH - food_size)
+        food_y = pygame.rand.randint(0, HEIGHT - food_size)
+
+    # Zeichnen
+    screen.fill(BLACK)
+    pygame.draw.circle(screen, YELLOW, (player_x + 10, player_y + 10), 10)
+    pygame.draw.rect(screen, WHITE, food_rect)
+
+    score_text = font.render(f"Score: {score}", True, RED)
+    screen.blit(score_text, (10, 10))
+
+    pygame.display.flip()
+    clock.tick(60)
